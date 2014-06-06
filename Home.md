@@ -7,66 +7,90 @@
 
 2. Shadowed window screenshot in mac:
 
+    ```
     command-shift-4 then hit <spacebar>, then click in the window
+    ```
 
 3. selecting a path when double clicking in Terminal.app in mac:
 
+    ```
     command-shfit-doubleclick
+    ```
 
 4. Copy
 
+    ```
     rsync -ave ssh ~/dev/ops-tools/ 192.168.16.131:dev/ops-tools/
     rsync -ave ssh rocketman1:/var/groupon/rocketman/emailconfig /var/groupon/rocketman/
+    ```
 
 5. Show hidden files in Finder:
 
+    ```
     defaults write com.apple.finder AppleShowAllFiles TRUE
     killall Finder
     (to disable set to FALSE)
+    ```
 
 6. Show space-available at bottom of Finder windows:
 
+    ```
     View > Show Status Bar
+    ```
 
 7. Bash loops
 
+    ```
     % for h in accounting-{app1,app2,lb1,lb2,utility1,app1-uat,lb1-uat,utility1-uat}.tm; do ssh $h 'echo `hostname -f` `readlink /usr/local | cut -d/ -f4`'; done
     % i=0 ; while [ $i -ne 50 ]; do i=$(($i+1)); echo -n "=== $i ===" ; time curl http://assets1.grouponcdn.com/static/stylesheets/app/home/index-iFTURNG0.css -s -o /dev/null; done
     % for h in splunk{1,2,3,4,5,6,7}.snc1; do ssh $h 'hostname -f && df -h'; done
     % for h in 192.168.40.{70,71,84,85}; do echo -n "$h:"; ipmitool -I lanplus -H $h -U ADMIN -P ADMIN mc info; done
     % while : ; do echo foo ; sleep 5; done
     % sh -c 'while : ; do sh -c "date ; time curl -s http://config/host/dev1.snc1 -o /dev/null ; date" >> /var/groupon/pcaps/curl.1.log 2>&1 ; sleep 5 ; done'
+    ```
 
 8. cut use
 
+    ```
     bin/add_package lockrun-2011.09.02_15.52 `grep lockrun hostclasses/*.yml | cut -d: -f1 | xargs echo`
     vim `git stat | grep modified | cut -d: -f 2`
+    ```
 
 9. Package/hostclass manipulation:
 
+    ```
     date +%Y.%m.%d_%H.%M
     git stat hostclasses | grep modified | cut -d: -f2 | cut -d/ -f2 | cut -d. -f1 | awk '{print echo "git tag " $1 "-2011.09.02_16.48"}'
+    ```
 
 10. Finding non-ascii characters:
 
+    ```
     find app  | xargs grep -P "[\x80-\xFF]" | awk -F':' '{print $1}' | sort | uniq -c
+    ```
 
 11. mv with shell expansion with {}
-  0 eweathers@G12885(~) % mv .rvm{,.bak}
-  0 eweathers@G12885(~) % echo .rvm{,.bak}
-  .rvm.bak
-  0 eweathers@G12885(~) % echo .rvm{.bak,123,1,1}
-  .rvm.bak .rvm123 .rvm1 .rvm1
 
- for i in `ls -l /usr/bin/* | grep Ruby.framework | awk '{print $9}'`; do echo sudo mv `dirname $i`/`basename $i @`{,.bak}; done
+    ```
+    0 eweathers@G12885(~) % mv .rvm{,.bak}
+    0 eweathers@G12885(~) % echo .rvm{,.bak}
+    .rvm.bak
+    0 eweathers@G12885(~) % echo .rvm{.bak,123,1,1}
+    .rvm.bak .rvm123 .rvm1 .rvm1
+
+    for i in `ls -l /usr/bin/* | grep Ruby.framework | awk '{print $9}'`; do echo sudo mv `dirname $i`/`basename $i @`{,.bak}; done
+    ```
 
 12. Using diff+ssh in a single line to compare across hosts:
-  diff <(ssh b1.west cat /etc/ssh/sshd_config) <(ssh b2.west cat /etc/ssh/sshd_config)
 
-  That trick is called "process substitution".
-  Here are some related tips:
-    http://www.linuxtutorialblog.com/post/tutorial-the-best-tips-tricks-for-bash
-    http://www.commandlinefu.com/commands/using/diff
+    ```
+    diff <(ssh b1.west cat /etc/ssh/sshd_config) <(ssh b2.west cat /etc/ssh/sshd_config)
+    ```
+
+    That trick is called "process substitution".
+    Here are some related tips:
+      http://www.linuxtutorialblog.com/post/tutorial-the-best-tips-tricks-for-bash
+      http://www.commandlinefu.com/commands/using/diff
 
 https://github.groupondev.com/gist/eweathers/6899
 13. tcpdumps:  (no -s 65535 needed on recent tcpdumps)
@@ -1078,4 +1102,67 @@ http://www.machangout.com
   http://unix.stackexchange.com/questions/64927/git-diff-displays-colors-incorrectly
 
   git config --global core.pager 'less -R'
+
+181. slabtop
+
+    ```
+    slabtop
+    ```
+
+    Figuring out what "kernel slab cache" memory is being used for.
+    http://www.toofishes.net/blog/linux-command-day-slabtop/
+
+182. Get a file's rename history in git
+
+    ```
+    git log --format='%H%%' --name-only --follow -- hosts/kafka-08-broker1-staging.snc1.yml | gsed ':a;N;$!ba;s/%\n\n/ /g' | awk '{print $2}' | uniq
+    ```
+
+183. Work with JSON on the command line.
+
+    ```
+    jq
+    ```
+    http://stedolan.github.io/jq/tutorial/
+
+184. Run previous command with sudo
+
+    ```
+    sudo !!
+    ```
+
+185. Substitute in previous command's final argument
+  
+    ```
+    !$
+    ```
+
+
+186. Get the number of connections to a port; e.g., 2181
+
+    ```
+    % ss -a -t -n state connected src :2181 | wc -l
+    37
+    ```
+
+187. Bash shell expansion
+
+    http://wiki.bash-hackers.org/syntax/expansion/brace
+    ```
+    foo{1..15}
+    foo[1-9]  # cannot do foo[1-15], since that expands to foo1,foo5; i.e., the square bracket syntax is useful only with single characters
+    ```
+
+188. echo -n is bad emkay, use printf "%s" instead
+
+    https://github.com/git/git/commit/19c3c5fdcb35b66b792534c5dc4e8d87a3952d2a
+
+    POSIX-compatible, portable method for printing a string without a newline is:
+    ```
+    printf "%s" "text"
+    ```
+    instead of 
+    ```
+    echo -n "text"
+    ```
 
