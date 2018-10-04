@@ -1,3 +1,7 @@
+The formatting here is messed up, needs some manual care.
+In the meantime you can see the raw text format here:
+* https://gist.github.com/erikdw/670f4138914a524725921ae48cff265b
+
 1. SSH break-out:
 
     ```
